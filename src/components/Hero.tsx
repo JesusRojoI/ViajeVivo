@@ -44,10 +44,10 @@ export function Hero() {
           <div className="relative h-[520px] md:h-[600px] w-full hidden md:block animate-fade-up" style={{ animationDelay: '0.15s' }}>
             <div className="absolute top-8 left-10 right-0 bottom-8 bg-primary/10 rounded-none" />
             <div className="absolute top-0 left-0 w-[74%] h-[76%] rounded-none overflow-hidden border-2 border-foreground/15 vv-offset-shadow z-10">
-              <img src="/images/hero-main.jpg" alt="Destino principal" className="w-full h-full object-cover" />
+              <img src="/images/hero-main.jpg" alt="Lugar destacado" className="w-full h-full object-cover" />
             </div>
             <div className="absolute bottom-0 right-0 w-[48%] h-[46%] rounded-none overflow-hidden border-2 border-foreground/15 vv-offset-shadow z-20">
-              <img src="/images/hero-relax.jpg" alt="Relax" className="w-full h-full object-cover" />
+              <img src="/images/hero-relax.jpg" alt="Descanso" className="w-full h-full object-cover" />
             </div>
             <div className="absolute top-6 right-2 z-30 bg-accent border-2 border-foreground rounded-none px-5 py-4 vv-offset-shadow-sm rotate-0">
               <p className="vv-label text-foreground/70"><T>Siguiente Parada</T></p>

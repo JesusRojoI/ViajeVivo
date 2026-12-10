@@ -78,8 +78,14 @@ async function post(path: string, body: unknown, token?: string) {
       signal: controller.signal,
       cache: 'no-store',
     });
-    const data = await response.json().catch(() => ({}));
-    return { response, data } as const;
+    const raw = await response.text();
+    let data: Record<string, unknown> = {};
+    try {
+      data = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+    } catch {
+      data = {};
+    }
+    return { response, data, raw } as const;
   } finally {
     clearTimeout(timer);
   }
@@ -98,7 +104,9 @@ async function getToken(): Promise<string> {
   });
 
   if (!response.ok || !data?.authToken) {
-    throw new Error(data?.message || 'Octano authentication failed.');
+    const detail =
+      typeof data?.message === 'string' ? data.message : 'Octano authentication failed.';
+    throw new Error(detail);
   }
 
   authToken = data.authToken as string;
@@ -119,7 +127,7 @@ function normalizeYear(value: string) {
 }
 
 async function tokenizeCard(token: string, input: OctanoPaymentInput): Promise<string> {
-  const { response, data } = await post(
+  const { response, data, raw } = await post(
     '/card/tokenizer',
     {
       cardData: {
@@ -133,7 +141,11 @@ async function tokenizeCard(token: string, input: OctanoPaymentInput): Promise<s
   );
 
   if (!response.ok || !data?.cardNumberToken) {
-    throw new Error(data?.message || 'Octano card tokenization failed.');
+    const detail =
+      (typeof data?.message === 'string' && data.message) ||
+      (raw ? raw.slice(0, 200) : '') ||
+      `HTTP ${response.status}`;
+    throw new Error(`Octano card tokenization failed: ${detail}`);
   }
 
   return data.cardNumberToken as string;
@@ -163,7 +175,7 @@ export async function processOctanoPayment(
     const currency = (input.currency || 'MXN').toUpperCase();
     const currencyCode = currency === 'USD' ? '840' : '484';
 
-    const { response, data } = await post(
+    const { response, data, raw } = await post(
       '/sale',
       {
         amount: Number(input.amount),
@@ -196,11 +208,19 @@ export async function processOctanoPayment(
     const approved = response.ok && status === 'APPROVED';
 
     if (!approved) {
+      const rawText = raw && !raw.trim().startsWith('<') ? raw.slice(0, 300) : '';
+      const detail =
+        (typeof data?.responseMessage === 'string' && data.responseMessage) ||
+        (typeof data?.message === 'string' && data.message) ||
+        rawText ||
+        `No se pudo procesar el pago (HTTP ${response.status}). Revisa los datos e inténtalo de nuevo.`;
       return {
         success: false,
-        status: data?.status || 'declined',
+        status:
+          (typeof data?.status === 'string' && data.status) ||
+          `HTTP ${response.status}`,
         error: 'payment_error',
-        details: data?.responseMessage || data?.message || 'The payment was declined.',
+        details: detail,
       };
     }
 
@@ -209,8 +229,10 @@ export async function processOctanoPayment(
       status,
       orderId: data?.orderId ? String(data.orderId) : undefined,
       transactionId: data?.transactionId ? String(data.transactionId) : undefined,
-      reference: data?.reference,
-      authorizationNumber: data?.authorizationNumber,
+      reference: data?.reference ? String(data.reference) : undefined,
+      authorizationNumber: data?.authorizationNumber
+        ? String(data.authorizationNumber)
+        : undefined,
     };
   } catch (error) {
     const message =

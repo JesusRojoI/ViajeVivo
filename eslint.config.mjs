@@ -11,6 +11,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 export default defineConfig([
   globalIgnores([
     ".next/**",
+    ".github/**",
     "node_modules/**",
     "out/**",
     "build/**",

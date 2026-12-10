@@ -52,7 +52,7 @@ export default function CotizarPage() {
           customerName: `${formData.firstName} ${formData.lastName}`.trim(),
           destination: formData.destination, budget: formData.budget,
           startDate: formData.startDate, travelers: formData.travelers,
-          message: formData.requirements || "Solicitud de itinerario personalizado.",
+          message: formData.requirements || "Petición de ruta a medida.",
         }),
       });
       if (!response.ok) {
@@ -62,7 +62,7 @@ export default function CotizarPage() {
       setShowSuccess(true);
     } catch (error: unknown) {
       console.error("Error en Cotización:", error);
-      alert(`No pudimos procesar tu solicitud: ${error instanceof Error ? error.message : 'Error desconocido'}`);
+      alert(`No fue posible procesar tu solicitud: ${error instanceof Error ? error.message : 'Error no identificado'}`);
     } finally {
       setIsSubmitting(false);
     }

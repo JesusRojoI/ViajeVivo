@@ -64,8 +64,13 @@ export function Footer() {
 
         <div className="border-t border-white/25 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-bold text-white/55">
           <p>© {new Date().getFullYear()} ViajeVivo. <T>Todos los derechos reservados.</T></p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <span className="px-3 py-1.5 border border-accent/40 text-accent rounded-sm uppercase tracking-widest"><T>Pago seguro con Octano</T> <ArrowUpRight className="inline w-3 h-3" /></span>
+            <div className="flex items-center gap-3 border-l border-white/25 pl-4">
+              <span className="text-[10px] uppercase tracking-widest text-white/60"><T>Transacciones 100% Seguras</T></span>
+              <span className="bg-white/95 px-2 py-1 flex items-center"><img src="/visa.svg" alt="Visa" className="h-4 w-auto" /></span>
+              <span className="bg-white/95 px-2 py-1 flex items-center"><img src="/mastercard.svg" alt="Mastercard" className="h-5 w-auto" /></span>
+            </div>
           </div>
         </div>
       </div>

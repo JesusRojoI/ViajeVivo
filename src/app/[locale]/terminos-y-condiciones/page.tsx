@@ -10,7 +10,7 @@ export default function TerminosYCondiciones() {
   const data = locale === 'en' ? en : es;
   return (
     <LegalPage
-      title={locale === 'en' ? "Terms and Conditions" : "Términos y Condiciones"}
+      title={locale === 'en' ? "Terms and conditions" : "Términos y condiciones"}
       sections={data.terms}
     />
   );

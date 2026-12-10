@@ -10,7 +10,7 @@ export default function PoliticaDeReembolsos() {
   const data = locale === 'en' ? en : es;
   return (
     <LegalPage
-      title={locale === 'en' ? "Refunds and Cancellations" : "Política de Reembolsos"}
+      title={locale === 'en' ? "Returns and Cancellations Policy" : "Política de devoluciones y cancelaciones"}
       sections={data.cancellation}
     />
   );

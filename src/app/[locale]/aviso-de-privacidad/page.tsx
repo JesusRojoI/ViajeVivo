@@ -10,7 +10,7 @@ export default function AvisoDePrivacidad() {
   const data = locale === 'en' ? en : es;
   return (
     <LegalPage
-      title={locale === 'en' ? "Privacy Notice" : "Aviso de Privacidad"}
+      title={locale === 'en' ? "Privacy Statement" : "Aviso de Privacidad"}
       sections={data.privacy}
     />
   );

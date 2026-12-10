@@ -66,7 +66,7 @@ export function Contact() {
       setFormData({ name: "", phone: "", email: "", message: "" });
     } catch (error: unknown) {
       console.error("Error en Contacto:", error);
-      setErrorMessage(error instanceof Error ? error.message : "Hubo un error al enviar tu mensaje.");
+      setErrorMessage(error instanceof Error ? error.message : "No pudimos enviar tu mensaje.");
     } finally {
       setIsSubmitting(false);
     }

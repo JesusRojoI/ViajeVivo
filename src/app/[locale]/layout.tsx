@@ -9,8 +9,8 @@ type Props = {
 };
 
 export const metadata: Metadata = {
-  title: "ViajeVivo | Tu Próxima Gran Aventura",
-  description: "Curamos itinerarios a la medida y experiencias inolvidables. Descubre el mundo con ViajeVivo: viaja vivo, viaja a tu ritmo.",
+  title: "ViajeVivo | Tu siguiente gran travesía",
+  description: "Diseñamos rutas personalizadas y vivencias memorables. Conoce México y el mundo con ViajeVivo: viaja con calma, a tu propio ritmo.",
   metadataBase: new URL("https://viajevivo.com.mx"),
 };
 

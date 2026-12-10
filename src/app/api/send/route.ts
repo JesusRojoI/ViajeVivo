@@ -10,6 +10,15 @@ const BRAND = '#0B6E4F';
 const LIME = '#B7F34C';
 const INK = '#0B1F2A';
 
+function escapeHtml(value: unknown) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 function headerHtml(subtitle?: string) {
   return `
     <div style="background-color:${INK};padding:38px 30px;text-align:center;border-bottom:5px solid ${LIME};">
@@ -32,7 +41,7 @@ export async function POST(req: Request) {
     }
 
     const tr = (text: string) => translate(text, locale);
-    const greeting = `${tr('¡Hola')} ${customerName}!`;
+    const greeting = `${tr('¡Hola')} ${escapeHtml(customerName)}!`;
 
     let subjectClient = '';
     let htmlClient = '';
@@ -54,7 +63,10 @@ export async function POST(req: Request) {
         <p style="font-size:16px;line-height:1.6;color:#556;">${bodyText}</p>
         <div style="margin:30px 0;padding:24px;border-radius:12px;border:2px solid #e6ebe6;background:#f6faf6;border-left:4px solid ${LIME};">
           <p style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#889;margin:0 0 14px;">${msgLabel}</p>
-          <p style="font-size:14px;font-style:italic;color:#445;margin:0;line-height:1.6;">"${message || noMsgText}"</p>
+          <p style="font-size:14px;color:#445;margin:0 0 8px;line-height:1.6;"><strong>Nombre:</strong> ${escapeHtml(customerName)}</p>
+          <p style="font-size:14px;color:#445;margin:0 0 8px;line-height:1.6;"><strong>Correo:</strong> ${escapeHtml(email)}</p>
+          <p style="font-size:14px;color:#445;margin:0 0 14px;line-height:1.6;"><strong>Teléfono:</strong> ${escapeHtml(phone || 'No facilitado')}</p>
+          <p style="font-size:14px;font-style:italic;color:#445;margin:0;line-height:1.6;">"${escapeHtml(message || noMsgText)}"</p>
         </div>
         <div style="text-align:center;margin-top:38px;">
           <a href="${url}" style="display:inline-block;background-color:${BRAND};color:#ffffff;padding:15px 30px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;">${btnText}</a>
@@ -62,20 +74,20 @@ export async function POST(req: Request) {
 
       htmlInternal = `
         <div style="font-family:Arial,sans-serif;color:#333;">
-          <h2 style="color:${BRAND};">Nuevo Mensaje Web (ViajeVivo)</h2>
+          <h2 style="color:${BRAND};">Mensaje recibido desde el sitio de ViajeVivo</h2>
           <hr/>
-          <p><strong>Nombre:</strong> ${customerName}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Teléfono:</strong> ${phone || 'No proporcionado'}</p>
+          <p><strong>Persona:</strong> ${escapeHtml(customerName)}</p>
+          <p><strong>Correo:</strong> ${escapeHtml(email)}</p>
+          <p><strong>Teléfono:</strong> ${escapeHtml(phone || 'No facilitado')}</p>
           <hr/>
-          <p><strong>Mensaje:</strong></p>
-          <p style="background:#f6faf6;padding:15px;border-radius:8px;border:1px solid #e6ebe6;">${message || 'Sin mensaje'}</p>
+          <p><strong>Comentarios:</strong></p>
+          <p style="background:#f6faf6;padding:15px;border-radius:8px;border:1px solid #e6ebe6;">${escapeHtml(message || 'No hay mensaje')}</p>
         </div>`;
     } else {
       subjectClient = `${tr('[ViajeVivo] Estamos diseñando tu ruta a')} ${destination}`;
       subjectInternal = `[NUEVA COTIZACIÓN] - ${destination} - ${customerName}`;
 
-      const bodyText = tr('Hemos recibido tus coordenadas para <strong>{destination}</strong>. Nuestro equipo ya está orquestando tu itinerario a la medida y nos pondremos en contacto contigo muy pronto con una propuesta increíble.').replace('{destination}', destination);
+      const bodyText = tr('Hemos recibido tus coordenadas para <strong>{destination}</strong>. Nuestro equipo ya está orquestando tu itinerario a la medida y nos pondremos en contacto contigo muy pronto con una propuesta increíble.').replace('{destination}', escapeHtml(destination));
       const conciergeTitle = tr('Servicio Concierge');
       const reqLabel = tr('Detalles de tu solicitud');
       const destLabel = tr('Destino:');
@@ -89,30 +101,33 @@ export async function POST(req: Request) {
         <p style="font-size:16px;line-height:1.6;color:#556;">${bodyText}</p>
         <div style="margin:30px 0;padding:24px;border-radius:12px;border:2px solid #e6ebe6;background:#f6faf6;border-left:4px solid ${LIME};">
           <p style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#889;margin:0 0 20px;">${reqLabel}</p>
-          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">${destLabel}</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${destination}</span></div>
-          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">${dateLabel}</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${startDate}</span></div>
-          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">${paxLabel}</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${travelers}</span></div>
-          <div><span style="font-size:13px;color:#888;font-weight:600;">${budgetLabel}</span><br/><span style="font-size:16px;color:${BRAND};font-weight:800;">${budget || '—'}</span></div>
+          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">Nombre:</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${escapeHtml(customerName)}</span></div>
+          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">Correo:</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${escapeHtml(email)}</span></div>
+          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">Teléfono:</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${escapeHtml(phone || 'No facilitado')}</span></div>
+          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">${destLabel}</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${escapeHtml(destination)}</span></div>
+          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">${dateLabel}</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${escapeHtml(startDate)}</span></div>
+          <div style="margin-bottom:12px;"><span style="font-size:13px;color:#888;font-weight:600;">${paxLabel}</span><br/><span style="font-size:16px;color:${INK};font-weight:800;">${escapeHtml(travelers)}</span></div>
+          <div><span style="font-size:13px;color:#888;font-weight:600;">${budgetLabel}</span><br/><span style="font-size:16px;color:${BRAND};font-weight:800;">${escapeHtml(budget || '—')}</span></div>
         </div>
         ${message ? `<div style="background:#f6faf6;padding:20px;border-radius:10px;border-left:4px solid ${LIME};margin-bottom:28px;">
           <p style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#889;margin:0 0 10px;">${specialReqLabel}</p>
-          <p style="margin:0;font-size:14px;font-style:italic;color:#445;line-height:1.6;">"${message}"</p>
+          <p style="margin:0;font-size:14px;font-style:italic;color:#445;line-height:1.6;">"${escapeHtml(message)}"</p>
         </div>` : ''}`, conciergeTitle);
 
       htmlInternal = `
         <div style="font-family:Arial,sans-serif;color:#333;">
-          <h2 style="color:${BRAND};">Nueva Cotización (ViajeVivo)</h2>
+          <h2 style="color:${BRAND};">Solicitud de cotización recibida (ViajeVivo)</h2>
           <hr/>
-          <p><strong>Cliente:</strong> ${customerName}</p>
-          <p><strong>Destino:</strong> ${destination}</p>
-          <p><strong>Fecha:</strong> ${startDate}</p>
-          <p><strong>Viajeros:</strong> ${travelers}</p>
-          <p><strong>Presupuesto:</strong> ${budget || '—'}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Teléfono:</strong> ${phone || 'No proporcionado'}</p>
+          <p><strong>Solicitante:</strong> ${escapeHtml(customerName)}</p>
+          <p><strong>Destino:</strong> ${escapeHtml(destination)}</p>
+          <p><strong>Fecha de salida:</strong> ${escapeHtml(startDate)}</p>
+          <p><strong>Número de viajeros:</strong> ${escapeHtml(travelers)}</p>
+          <p><strong>Presupuesto aproximado:</strong> ${escapeHtml(budget || '—')}</p>
+          <p><strong>Correo:</strong> ${escapeHtml(email)}</p>
+          <p><strong>Teléfono:</strong> ${escapeHtml(phone || 'No facilitado')}</p>
           <hr/>
-          <p><strong>Requerimientos Especiales:</strong></p>
-          <p style="background:#f6faf6;padding:15px;border-radius:8px;border:1px solid #e6ebe6;">${message || 'Sin requerimientos'}</p>
+          <p><strong>Peticiones especiales:</strong></p>
+          <p style="background:#f6faf6;padding:15px;border-radius:8px;border:1px solid #e6ebe6;">${escapeHtml(message || 'Sin peticiones')}</p>
         </div>`;
     }
 

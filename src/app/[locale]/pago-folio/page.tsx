@@ -42,13 +42,13 @@ export default function PagoFolioPage() {
         id: 0,
         title: "Aventura Personalizada",
         slug: "aventura-personalizada",
-        description: `Pago de folio: ${folio}`,
-        location: "Múltiples Destinos",
+        description: `Pago del folio: ${folio}`,
+        location: "Varios destinos",
         images: ["/images/folio.jpg"],
         category_id: 0,
         important_info: { codigo: folio, requiere_destino: false },
       },
-      levelName: "Personalizado",
+      levelName: "A medida",
       date: fecha,
       people: 1,
       pricePerPerson: montoNumerico,
@@ -80,7 +80,7 @@ export default function PagoFolioPage() {
               <span className="vv-label text-background"><T>Servicios Privados</T></span>
             </div>
             <h1 className="text-5xl md:text-7xl font-black tracking-tight text-background mb-6">
-              <T>Pago de</T> <span className="vv-highlight text-accent"><T>Folio</T></span>
+              <span className="vv-highlight text-accent"><T>Pago de folio</T></span>
             </h1>
             <p className="text-lg text-background/65 font-medium max-w-2xl mx-auto">
               <T>Procesamiento seguro para itinerarios a la medida y servicios exclusivos de ViajeVivo. Ingresa los detalles de tu folio para proceder al checkout.</T>

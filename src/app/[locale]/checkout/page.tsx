@@ -41,7 +41,7 @@ function CheckoutContent() {
     // Diferimos la actualización para no provocar renders en cascada desde el efecto.
     queueMicrotask(() => {
       setContactInfo(prev => ({ ...prev, firstName: nombre, email }));
-      setOrderNotes(`Pago referente al Folio: ${folio}`);
+      setOrderNotes(`Pago del folio: ${folio}`);
       setAddNotes(true);
     });
   }, []);
@@ -75,11 +75,11 @@ function CheckoutContent() {
         body: JSON.stringify({ locale, contactInfo, billingInfo, orderNotes: addNotes ? orderNotes : null, cart, cardInfo, formattedTotal: formatPrice(finalTotal), manualFolioData: null }),
       });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.message || "Error procesando el pago");
+      if (!response.ok || !data.success) throw new Error(data.message || "No se pudo completar el pago");
       setShowSuccess(true);
       clearCart();
     } catch (error: unknown) {
-      alert(`Error al procesar el pago: ${error instanceof Error ? error.message : "Error desconocido"}`);
+      alert(`Ocurrió un problema al procesar el pago: ${error instanceof Error ? error.message : "Error inesperado"}`);
     } finally {
       setIsProcessing(false);
     }

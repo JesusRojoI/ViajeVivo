@@ -15,6 +15,15 @@ const BRAND = '#0B6E4F';
 const LIME = '#B7F34C';
 const INK = '#0B1F2A';
 
+function escapeHtml(value: unknown) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -62,11 +71,11 @@ export async function POST(req: Request) {
 
     // 2. CORREO AL CLIENTE (textos desde diccionarios i18n en JSON)
     const subjectClient = tr('Confirmación de Compra - ¡Gracias por viajar con ViajeVivo!');
-    const greeting = `${tr('¡Hola')} ${contactInfo.firstName}!`;
+    const greeting = `${tr('¡Hola')} ${escapeHtml(contactInfo.firstName)}!`;
     const confirmationText = tr('Tu reservación ha sido confirmada.');
     const totalLabel = tr('TOTAL PAGADO:');
     const quoteLabel = tr('Pago de Cotización');
-    const folioLabel = 'Folio';
+    const folioLabel = tr('Folio');
     const qtyLabel = tr('Cant.');
     const priceLabel = tr('Precio');
     const experienceLabel = tr('Experiencia');
@@ -120,53 +129,63 @@ export async function POST(req: Request) {
           </div>
           <div style="padding:24px;border:2px solid #e6ebe6;border-radius:12px;margin-top:28px;">
             <h3 style="margin:0 0 18px;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${INK};">${detailsLabel}</h3>
-            <p style="margin:8px 0;font-size:14px;color:#444;"><strong>Email:</strong> ${contactInfo.email}</p>
-            <p style="margin:8px 0;font-size:14px;color:#444;"><strong>${phoneLabel}</strong> ${contactInfo.phone}</p>
-            <p style="margin:8px 0;font-size:14px;color:#444;"><strong>${addressLabel}</strong> ${billingInfo.direccion}, ${billingInfo.localidad}, ${billingInfo.estado}, ${billingInfo.codigo_postal}, ${billingInfo.pais}</p>
-            ${orderNotes ? `<p style="margin:8px 0;font-size:14px;color:#444;border-top:1px dashed #ccc;padding-top:10px;"><strong>${notesLabel}</strong> ${orderNotes}</p>` : ''}
+            <p style="margin:8px 0;font-size:14px;color:#444;"><strong>Nombre:</strong> ${escapeHtml(`${contactInfo.firstName} ${contactInfo.lastName || ''}`.trim())}</p>
+            <p style="margin:8px 0;font-size:14px;color:#444;"><strong>Email:</strong> ${escapeHtml(contactInfo.email)}</p>
+            <p style="margin:8px 0;font-size:14px;color:#444;"><strong>${phoneLabel}</strong> ${escapeHtml(contactInfo.phone)}</p>
+            <p style="margin:8px 0;font-size:14px;color:#444;"><strong>${addressLabel}</strong> ${escapeHtml(`${billingInfo.direccion}, ${billingInfo.localidad}, ${billingInfo.estado}, ${billingInfo.codigo_postal}, ${billingInfo.pais}`)}</p>
+            ${orderNotes ? `<p style="margin:8px 0;font-size:14px;color:#444;border-top:1px dashed #ccc;padding-top:10px;"><strong>${notesLabel}</strong> ${escapeHtml(orderNotes)}</p>` : ''}
           </div>
         </div>
       </div>`;
 
-    await resend.emails.send({
-      from: EMAIL_FROM,
-      to: [contactInfo.email],
-      subject: subjectClient,
-      html: htmlClient,
-    });
+    try {
+      await resend.emails.send({
+        from: EMAIL_FROM,
+        to: [contactInfo.email],
+        subject: subjectClient,
+        html: htmlClient,
+      });
+    } catch (emailError) {
+      // El cobro ya fue aprobado: un fallo de correo no debe marcar la venta como fallida.
+      console.error('No se pudo enviar el correo de confirmación:', emailError);
+    }
 
     // 3. NOTIFICACIÓN INTERNA (forward a ADMIN_EMAIL)
-    const subjectInternal = `[NUEVA VENTA] - ${formattedTotal} - ${contactInfo.firstName} ${contactInfo.lastName || ''}`.trim();
+    const subjectInternal = `[VENTA REGISTRADA] - ${formattedTotal} - ${contactInfo.firstName} ${contactInfo.lastName || ''}`.trim();
     const htmlInternal = `
       <div style="font-family:Arial,sans-serif;color:#333;">
-        <h2 style="color:${BRAND};">¡Nueva Venta Registrada! (Vía Octano)</h2>
-        <p>Pago procesado correctamente en ViajeVivo (viajevivo.com.mx).</p>
+        <h2 style="color:${BRAND};">Venta registrada correctamente (vía Octano)</h2>
+        <p>El cobro se completó correctamente en ViajeVivo (viajevivo.com.mx).</p>
         <hr/>
-        <p><strong>Monto Total:</strong> ${formattedTotal}</p>
-        <p><strong>ID Transacción (Octano):</strong> ${paymentResult.transactionId || paymentResult.reference || tempReferenceId}</p>
-        <p><strong>Autorización:</strong> ${paymentResult.authorizationNumber || 'N/A'}</p>
+        <p><strong>Importe total:</strong> ${formattedTotal}</p>
+        <p><strong>Identificador de transacción (Octano):</strong> ${paymentResult.transactionId || paymentResult.reference || tempReferenceId}</p>
+        <p><strong>Número de autorización:</strong> ${paymentResult.authorizationNumber || 'N/A'}</p>
         <hr/>
-        <h3>Datos del Cliente:</h3>
-        <p><strong>Nombre:</strong> ${contactInfo.firstName} ${contactInfo.lastName || ''}</p>
-        <p><strong>Email:</strong> ${contactInfo.email}</p>
-        <p><strong>Teléfono:</strong> ${contactInfo.phone}</p>
-        <p><strong>Dirección:</strong> ${billingInfo.direccion}, ${billingInfo.localidad}, ${billingInfo.estado}, ${billingInfo.codigo_postal}</p>
-        <p><strong>Notas:</strong> ${orderNotes || 'Sin notas'}</p>
+        <h3>Información de la persona:</h3>
+        <p><strong>Nombre completo:</strong> ${escapeHtml(`${contactInfo.firstName} ${contactInfo.lastName || ''}`.trim())}</p>
+        <p><strong>Correo:</strong> ${escapeHtml(contactInfo.email)}</p>
+        <p><strong>Teléfono de contacto:</strong> ${escapeHtml(contactInfo.phone)}</p>
+        <p><strong>Domicilio:</strong> ${escapeHtml(`${billingInfo.direccion}, ${billingInfo.localidad}, ${billingInfo.estado}, ${billingInfo.codigo_postal}, ${billingInfo.pais || ''}`)}</p>
+        <p><strong>Observaciones:</strong> ${escapeHtml(orderNotes || 'No hay observaciones')}</p>
         <hr/>
-        <h3>Detalle del Pedido:</h3>
+        <h3>Desglose del pedido:</h3>
         <ul>
           ${!manualFolioData
             ? cart.items.map((item: CartItem) => `<li>${item.experience.title} (x${item.people}) - ${formatPrice(item.totalPrice)}</li>`).join('')
-            : `<li>Pago Manual de Folio: ${manualFolioData.folio}</li>`}
+            : `<li>Pago manual de referencia: ${manualFolioData.folio}</li>`}
         </ul>
       </div>`;
 
-    await resend.emails.send({
-      from: EMAIL_FROM,
-      to: [ADMIN_EMAIL],
-      subject: subjectInternal,
-      html: htmlInternal,
-    });
+    try {
+      await resend.emails.send({
+        from: EMAIL_FROM,
+        to: [ADMIN_EMAIL],
+        subject: subjectInternal,
+        html: htmlInternal,
+      });
+    } catch (emailError) {
+      console.error('No se pudo enviar la notificación interna de la venta:', emailError);
+    }
 
     return NextResponse.json({
       success: true,

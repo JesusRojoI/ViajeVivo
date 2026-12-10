@@ -27,7 +27,7 @@ export function Experiences() {
           {/* Pieza destacada: bloque esmeralda con imagen lateral */}
           <div className="lg:col-span-2 relative overflow-hidden rounded-none bg-primary text-white border-2 border-foreground vv-offset-shadow group">
             <div className="absolute inset-y-0 right-0 w-1/2 opacity-30 group-hover:opacity-45 transition-opacity">
-              <img src="/images/featured-road.jpg" alt="Carretera" className="w-full h-full object-cover" />
+              <img src="/images/featured-road.jpg" alt="Camino" className="w-full h-full object-cover" />
             </div>
             <div className="absolute inset-y-0 right-0 w-2/3 bg-gradient-to-r from-primary via-primary/90 to-transparent pointer-events-none" />
             <div className="relative z-10 p-10 md:p-14 min-h-[400px] flex flex-col justify-end max-w-xl">
